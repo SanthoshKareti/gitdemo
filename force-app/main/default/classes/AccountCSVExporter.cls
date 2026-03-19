@@ -1,6 +1,6 @@
 /**
  * Exports Account records to CSV with configurable fields.
- * Headers are field API names. Saved to Salesforce Files via ContentVersion.
+ * Headers are field API names. Saved to Salesforce Files via ContentVersion. Update git
  * Use batch class for orgs with 10k+ Accounts.
  */
 public with sharing class AccountCSVExporter {
