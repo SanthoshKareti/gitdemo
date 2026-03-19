@@ -1,0 +1,114 @@
+<apex:page controller="DynamicSelectionHandler">
+    
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/easyXDM/2.4.20/easyXDM.min.js" crossorigin="anonymous"></script>
+    
+    <script type="text/javascript">
+        
+        var rpc = new easyXDM.Rpc({}, {
+            // method defined in Salesforce CPQ
+            remote: {
+                postMessage: {}
+            },
+            
+            // method for receiving configuration JSON from Salesforce CPQ
+            local: {
+                postMessage: function (message) {
+                    console.log("External Config JSON Recieved");
+                    configObj = JSON.parse(message);
+                    console.log(configObj.product);
+                    reqProduct = configObj.product;
+                    configAttributes = reqProduct.configurationAttributes;
+                    SendDetails(reqProduct.configuredProductId);
+                }
+            }
+        });
+    
+    function callback(){
+        
+        let optionId = document.getElementById("optionId").value;
+        console.log(optionId);
+        
+        let productOption = [{
+            
+            "productId" : optionId,
+            "Quantity" : Quantity.value, 
+            "selected" : selected.checked,
+            "configurationData" : {},
+            "index" : 0,
+            "readOnly" : {},
+        }]
+        
+                console.log(productOption);
+        configObj.product.optionConfigurations["Optional Items"] = productOption;
+        rpc.postMessage(JSON.stringify(configObj));
+        return false;
+    }
+    
+    function callme(){
+        
+        let Quantity = document.getElementById("Quantity").value;
+        let ProductCode = document.getElementById("Code").value;
+        let ProductName = document.getElementById("Name").value;
+        let unitPrice = document.getElementById("Price").value;
+        let selected = document.getElementById("selected").checked;
+        CreateProducts(ProductName,ProductCode,unitPrice,);
+                       
+    }
+    
+    </script>
+    <apex:form >
+        <apex:pageBlock >
+            <!----<apex:actionFunction action="{!getProductDetails}" name="SendDetails" rerender="panel">
+                <apex:param name="Details" assignTo="{!productDetails}" value=""/>
+            </apex:actionFunction>----->
+            <apex:actionFunction action="{!createProductOption}" name="CreateProducts" rerender="optioncreation" oncomplete="callback();">
+                <apex:param name="Product" assignTo="{!pName}" value=""/>
+                <apex:param name="Code" assignTo="{!pCode}" value=""/>
+                <apex:param name="Cost" assignTo="{!unitPrice}" value=""/>
+                <!----<apex:param name="Quantity" assignTo="{!quantity}" value=""/>
+                <apex:param name="Selected" assignTo="{!selected}" value=""/>--->
+            </apex:actionFunction>
+            <apex:outputPanel id="panel" >
+               <!---- <apex:pageBlockTable value="{!prd.SBQQ__ConfigurationAttributes__r}" var="config" id="table">
+                    <apex:column headerValue="Configuration Attributes">
+                        <apex:outputText value="{!config.SBQQ__TargetField__c}" id="out" styleClass="refer" />
+                        <input type="text" id="attributeName" data="{!config.SBQQ__TargetField__c}" class="getter"/>
+                    </apex:column>
+                </apex:pageBlockTable>------>
+                <apex:pageBlockSection title="Product Option" >
+                    <apex:outputText value="Quantity" />
+                    <input type="number" value="" data="" id="Quantity" class="option" />
+                    <br/>
+                    <apex:outputText value="Selected" />
+                    <input type="checkbox" value="" data="" id="selected" class="option"/>
+                    <br/>
+                    <apex:outputText value="Product Name" />
+                    <input type="text" value="{!pName}" data="" id="Name" class="option" />
+                    <br/>
+                    <apex:outputText value="Product Code" />
+                    <input type="text" value="{!pCode}" data="" id="Code" class="option" />
+                    <apex:outputText value="Price" />
+                    <input type="text" value="" id="Price" class="option" />
+                    
+                    
+                </apex:pageBlockSection>
+                <script>
+                /*let configKeyList = document.querySelectorAll(".getter");
+                
+                console.log(configKeyList);
+                configKeyList.forEach((item) =>
+                                      item.value = configObj.product.configurationAttributes[item.attributes.data.value]                   
+                                     );*/
+                
+                </script>
+            </apex:outputPanel>
+            <apex:outputPanel id="optioncreation" >
+                <input type="hidden" id="optionId" value="{!optionId}" />
+            </apex:outputPanel>
+            
+            <button onclick="callme();return false;"  class="slds-button slds-button_brand">
+                save
+            </button>
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

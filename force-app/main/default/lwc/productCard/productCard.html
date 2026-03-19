@@ -1,0 +1,33 @@
+<template>
+    
+    <div class="slds-p-top_small">
+        
+        <img src={_product.pictureUrl} class="slds-m-left_medium " alt="Product picture" width="10%;"/>
+        
+        
+            <p title={_product.ProductCod} class="slds-text-heading_medium ">{_product.ProductCod}</p>
+            <p class="slds-m-left_medium">Price:{_product.price}</p>
+         
+         <template if:true={showAddToCartButton}>
+            <div class="slds-p-top_small slds-m-left_x-small">
+                <lightning-button 
+                    
+                    variant="brand" 
+                    label="Add to Cart" 
+                    onclick={handleProductSelected} 
+                    class="slds-m-left_x-small">
+                </lightning-button>
+            </div>
+         </template>
+         
+    </div>
+    <template if:true={quantityButton}>
+        <div class="counter">
+            <button class="btn" onclick={decrement}>-</button>
+            <span class="count">{count}</span>
+            <button class="btn" onclick={increment}>+</button>
+          </div>
+    </template>
+    {ProductCode}
+    
+</template>

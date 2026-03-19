@@ -1,0 +1,30 @@
+<apex:page controller="AccountLists">
+
+    
+    <apex:form >
+    <apex:pageBlock >
+       Name :  <apex:inputText value="{!acc.Name}"/>
+       <apex:pageBlockButtons location="top">
+       <apex:commandButton action="{!insertAcc}" value="Save"/>
+       </apex:pageBlockButtons>
+       
+        </apex:pageBlock>
+        
+        
+        <apex:pageBlock >
+        <apex:pageBlockTable value="{!acc}" var="a">
+                <apex:column value="{!a.Name}"/>
+        </apex:pageBlockTable>
+        
+        </apex:pageBlock>
+        
+       
+        
+        
+        
+       </apex:form>
+       
+    
+
+
+</apex:page>

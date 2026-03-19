@@ -1,0 +1,22 @@
+<template>
+    <div>
+        <lightning-card title="Hello World LWC">
+            Hello {dynamicGreeting}
+            <lightning-input label="Greeting" onchange={greetingChangeHandler}></lightning-input>
+        </lightning-card>
+    </div>
+    <c-lookup-helper url-value ={url} value =''
+    field-name =''
+    object =''
+    label-name ={label} url-taret ={target}></c-lookup-helper>
+
+    <div class="slds-p-raound_xx-small">
+        <lightning-combobox name="Status" label="Select fields" value={value} options={options} onchange={handleChange}></lightning-combobox>
+      </div>
+      <div class="slds-p-raound_xx-small">
+        <template for:each={allValues} for:item="val">
+          <lightning-pill key={val} name={val} label={val} onremove={handleRemove}></lightning-pill>
+        </template>
+      </div>
+    
+</template>

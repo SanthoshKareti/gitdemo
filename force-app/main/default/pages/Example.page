@@ -1,0 +1,12 @@
+<apex:page >
+    <apex:form id="form">
+      <apex:pageBlock id="block">
+          <apex:outputText id="out" styleClass="example" value="Hii"/>
+        </apex:pageBlock>
+        <script type="text/javascript">
+        let cc = document.getElementById('{!$Component.form.block.out}').innerHTML;
+        let ac = document.querySelectorAll(".example").innerHTML;
+        console.log(ac);
+        </script>
+    </apex:form>
+</apex:page>

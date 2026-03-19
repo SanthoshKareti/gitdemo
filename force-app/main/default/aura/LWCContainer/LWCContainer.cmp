@@ -1,0 +1,5 @@
+<aura:component implements="flexipage:availableForAllPageTypes,lightning:isUrlAddressable,force:hasRecordId">
+    <div>this is recordId {!v.pageReference.state.c__Id}</div>
+    <c:massEditor recordId = "{!v.pageReference.state.c__Id}"/>
+     
+</aura:component>

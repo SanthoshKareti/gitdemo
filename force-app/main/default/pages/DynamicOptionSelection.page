@@ -1,0 +1,192 @@
+<apex:page controller="DynamicOptionSelectionHandler">
+    
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/easyXDM/2.4.20/easyXDM.min.js" crossorigin="anonymous"></script>
+    
+    <script type="text/javascript">
+        
+        let ramQuantity;
+        let processorQuantity;
+        let MemoryQuantity;
+    
+    var rpc = new easyXDM.Rpc({}, {
+        // method defined in Salesforce CPQ
+        remote: {
+            postMessage: {}
+        },
+        
+        // method for receiving configuration JSON from Salesforce CPQ
+        local: {
+            postMessage: function (message) {
+                console.log("External Config JSON Recieved");
+                configObj = JSON.parse(message);
+                console.log(configObj.product);
+                reqProduct = configObj.product;
+                configAttributes = reqProduct.configurationAttributes;
+                SendDetails(reqProduct.configuredProductId);
+                if(configObj.product.configurationAttributes.BOM__c){
+                    let bom =JSON.parse(configObj.product.configurationAttributes.BOM__c);
+                    console.log(bom);
+                    let initRam;
+                    bom.forEach((item)=>{
+                    	console.log(item);
+                        console.log(item.ProductName);
+                        if(item.ProductName.includes("RAM")){
+                    		document.getElementById("Ram").value = item.ProductName;
+                    		document.getElementById("Ram Quantity").value = item.Quantity;
+                    	}else if(item.ProductName.includes("CPU")){
+                    		document.getElementById("Processor").value = item.ProductName;
+                    		document.getElementById("Processor Quantity").value = item.Quantity;
+                    }else if(item.ProductName.includes("SD Card")){
+                    		document.getElementById("Memory").value = item.ProductName;
+                    		document.getElementById("Memory Quantity").value = item.Quantity;
+                    }
+                        
+                    });
+                        //console.log(initRam);
+                    
+                    
+                }
+                
+                
+            }
+        }
+    });
+    
+    function callback(){
+        
+        let RamId = document.getElementById("RamId").value;
+        console.log(RamId);
+        let ProcessorId = document.getElementById("ProcessorId").value;
+        let MemoryId = document.getElementById("MemoryId").value;
+        
+        
+        let productOption = [{
+            "productId" : RamId,
+            "ProductName" : Ram.value,
+            "Quantity" : ramQuantity, 
+            "selected" : true,
+            "index" : 0,
+            "configurationData" : {},
+            "readOnly" : {}
+        },
+                             {
+                                 "productId" : ProcessorId,
+                                 "ProductName" : Processor.value,
+                                 "Quantity" : processorQuantity, 
+                                 "selected" : true,
+                                 "index" : 1,
+                                 "configurationData" : {},
+                                 "readOnly" : {}
+                             },
+                             {
+                                 "productId" : MemoryId,
+                             	 "ProductName" : Memory.value,
+                                 "Quantity" : MemoryQuantity, 
+                                 "selected" : true,
+                                 "index" : 2,
+                                 "configurationData" : {},
+                                 "readOnly" : {}
+                             }]                  
+        
+        
+        console.log(productOption);
+        configObj.product.configurationAttributes.BOM__c = productOption;
+        configObj.product.optionConfigurations["Optional Items"] = productOption;
+        rpc.postMessage(JSON.stringify(configObj));
+        return false;
+    }
+    
+    function callme(){
+        let Ram = document.getElementsByName("Ram");
+        console.log(Ram);
+         ramQuantity = document.getElementById("Ram Quantity").value;
+        let Processor = document.getElementsByName("Processor");
+         processorQuantity = document.getElementById("Processor Quantity").value;
+        let Memory = document.getElementsByName("Memory");
+         MemoryQuantity = document.getElementById("Memory Quantity").value;
+        CreateProducts(Ram,Processor,Memory);
+                       
+                       }
+                       
+                       </script>
+    <apex:form >
+        <apex:pageBlock >
+            
+            <apex:actionFunction action="{!createProductOption}" name="CreateProducts" rerender="optioncreation" oncomplete="callback();">
+                <apex:param name="Ram" assignTo="{!RamId}" value=""/>
+                <apex:param name="Processor" assignTo="{!ProcessorId}" value=""/>
+                <apex:param name="Memory" assignTo="{!MemoryId}" value=""/>
+                <!----<apex:param name="Quantity" assignTo="{!quantity}" value=""/>
+<apex:param name="Selected" assignTo="{!selected}" value=""/>--->
+            </apex:actionFunction>
+            <apex:actionFunction action="{!getProductDetails}" name="SendDetails" rerender="">
+                    <apex:param name="Details" assignTo="{!productDetails}" value=""/>
+                </apex:actionFunction>
+            <apex:outputPanel id="panel" >
+                <apex:pageBlockTable value="{!prd.SBQQ__ConfigurationAttributes__r}" var="config" id="table">
+                    <apex:column headerValue="Configuration Attributes">
+                        <apex:outputText value="{!config.SBQQ__TargetField__c}" id="out" styleClass="refer" />
+                        <input type="text" id="attributeName" data="{!config.SBQQ__TargetField__c}" class="getter"/>
+                    </apex:column>
+                </apex:pageBlockTable>
+                <apex:pageBlockSection title="Configure Product">
+                    <apex:pageBlockSectionItem >
+                        <apex:outputText value="Ram" />
+                        <select name="Ram" id="Ram">
+                            <option value="RAM 8GB">RAM 8GB</option>
+                            <option value="RAM 16GB">RAM 16GB</option>
+                            <option value="RAM 32GB">RAM 32GB</option>
+                        </select>
+                    </apex:pageBlockSectionItem>
+                    <apex:pageBlockSectionItem >
+                        <apex:outputText value="Ram Quantity" />
+                        <input type="number" id="Ram Quantity" class="option"/>
+                    </apex:pageBlockSectionItem> 
+                    <apex:pageBlockSectionItem >
+                        <apex:outputText value="Processor" />
+                        <select name="Processor" id="Processor">
+                            <option value="CPU 2.2GHz i7">CPU 2.2GHz i7</option>
+                            <option value="CPU 2.5GHz i7">CPU 2.5GHz i7</option>
+                            <option value="CPU 2.8GHz i7">CPU 2.8GHz i7</option>
+                        </select>
+                    </apex:pageBlockSectionItem>
+                    <apex:pageBlockSectionItem >
+                        <apex:outputText value="Processor Quantity" />
+                        <input type="number" value="" data="" id="Processor Quantity" class="option"/>
+                    </apex:pageBlockSectionItem>
+                    <apex:pageBlockSectionItem >
+                        <apex:outputText value="Memory" />
+                        <select name="Memory" id="Memory">
+                            <option value="SD Card 256GB">SD Card 256GB</option>
+                            <option value="SD Card 512GB">SD Card 512GB</option>
+                            <option value="SD Card 64GB">SD Card 64GB</option>
+                        </select>
+                    </apex:pageBlockSectionItem>
+                    <apex:pageBlockSectionItem >
+                        <apex:outputText value="Memory Quantity" />
+                        <input type="number" value="" data="" id="Memory Quantity" class="option"/>
+                    </apex:pageBlockSectionItem>
+                </apex:pageBlockSection>
+            </apex:outputPanel>
+            <apex:outputPanel id="optioncreation" >
+                <input type="hidden" id="RamId" value="{!RamId}" />
+                <input type="hidden" id="ProcessorId" value="{!ProcessorId}" />
+                <input type="hidden" id="MemoryId" value="{!MemoryId}" />
+                <script>
+                	
+                /*let RamInit = document.getElementsByName("Ram");
+                RamInit.value = configObj.product.optionConfigurations.OptionalItems[0].ProductName;
+                let ProcessorInit = document.getElementsByName("Processor");
+                ProcessorInit.value = configObj.product.optionConfigurations.OptionalItems[1].ProductName;
+                let MemoryInit = document.getElementsByName("Memory");
+                MemoryInit.value = configObj.product.optionConfigurations.OptionalItems[2].ProductName;*/
+	
+                </script>
+            </apex:outputPanel>
+            
+            <button onclick="callme();return false;"  class="slds-button slds-button_brand">
+                save
+            </button>
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

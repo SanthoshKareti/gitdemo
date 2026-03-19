@@ -1,0 +1,45 @@
+<template>    
+   
+    <lightning-button 
+                    icon-name="standard:webcart"
+                    variant="brand" 
+                    label="Checkout Now" 
+                    onclick={checkOuthandler} 
+                    >
+                </lightning-button>
+    <lightning-tabset variant="scoped">
+
+        <lightning-tab label="Ele Product"> 
+        <div class="slds-card slds-p-around_x-small">
+            <div class="c-container">
+                <lightning-layout multiple-rows>
+                    <template if:true={cartProducts}>
+                        <template for:each={cartProducts} for:item="product" >
+                            <p key={product.Id}></p>
+                            
+                            <lightning-layout-item  key={product.Id}>
+                                
+                                
+                                <c-product-card rec-id={product.Id}
+                                product={product} oncartdata ={cartDataDisplay}></c-product-card>
+                                
+                            </lightning-layout-item>
+                            
+                        </template>
+                    </template>
+                    
+                </lightning-layout>
+            </div>
+
+        </div>
+    </lightning-tab>
+    <lightning-tab label="Cricket">
+        <template if:true={Products.data}>
+            <template for:each={Products.data} for:item="acc">
+                <p key={acc.Id}>{acc.ProductCode}</p>
+            </template>
+        </template>
+    </lightning-tab>
+    
+    </lightning-tabset>
+</template>

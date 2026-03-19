@@ -1,0 +1,41 @@
+<apex:page Controller="Config">
+    <apex:form >
+        <apex:pageBlock >
+            <apex:pageBlockSection >
+                <apex:pageBlockTable value="{!fea}" var="fe">
+                    
+                    <apex:column value="{!fe.Name}" />
+                    <apex:column breakBefore="true" headerValue="options">
+                        <apex:pageBlockTable value="{!fe.SBQQ__ProductOptions__r}" var="opt">
+                            
+                            <apex:column >
+                                <apex:inputField value="{!opt.SBQQ__Selected__c}"/>
+                            </apex:column>
+                            <apex:column headerValue="Component Code" >
+                                <apex:inputField value="{!opt.SBQQ__ComponentCode__c}" />
+                            </apex:column>
+                            <apex:column value="{!opt.SBQQ__OptionalSKU__r.Name}"/>
+                            <apex:column headerValue="Quantity">
+                                <apex:inputField value="{!opt.SBQQ__Quantity__c}"/>
+                            </apex:column>
+                            
+                            
+                        </apex:pageBlockTable>
+                    </apex:column>
+                    
+                </apex:pageBlockTable>
+                
+                
+            </apex:pageBlockSection>
+            
+            
+            <apex:pageBlockButtons >
+                <apex:commandButton value="save" action="{!saveRes}" />
+            </apex:pageBlockButtons>
+            
+            
+            
+        </apex:pageBlock>
+    </apex:form>
+    
+</apex:page>

@@ -1,0 +1,28 @@
+<apex:page >
+    <apex:includeLightning />
+    <div id="MassEditVf"/>
+    <script type="text/javascript">
+    //var id = ApexPages.CurrentPage().getparameters().get('id');
+    $Lightning.use('c:MassEditPage', function() {
+    $Lightning.createComponent(
+        'c:massEditor',
+        {
+            recordId: "{!$CurrentPage.parameters.id}"
+        },
+        "MassEditVf",
+        function(cmp) {
+            console.log('component created {!$CurrentPage.parameters.id}');
+    });
+});
+
+var doNavigation = function(e){
+    if((typeof sforce != 'undefined') && (sforce != null)){
+
+        sforce.one.navigateToURL('/apex/sbqq__sb?id={!$CurrentPage.parameters.id}');
+    } else {
+        window.location.href = '/apex/sbqq__sb?id={!$CurrentPage.parameters.id}';
+    }
+}
+document.addEventListener('done',doNavigation);
+    </script>
+</apex:page>

@@ -1,0 +1,9 @@
+<template>
+    <template if:true={pickListValues}>
+        <c-multi-pick-list-generic-component received-pick-list-values={pickListValues}
+            onmultipicklistgenericevent={multipicklistgenericevent}
+            selected-values={fieldValue} field-api-name="Company_Category__c">
+        </c-multi-pick-list-generic-component>
+    </template>
+    <p> Selected Values:  {fieldValue}</p>
+</template>

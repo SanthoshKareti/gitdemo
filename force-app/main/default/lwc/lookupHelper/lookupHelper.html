@@ -1,0 +1,17 @@
+<template>
+    <!--<div if:true={showLookup} class="container">
+        <lightning-record-edit-form object-api-name={object} >
+            <lightning-input-field 
+            field-name={fieldName}
+            value={value}
+            variant="label-hidden"
+            onchange={handleChange}>
+            </lightning-input-field>
+        </lightning-record-edit-form>
+    </div>-->
+    <div if:false={showLookup}>
+        <lightning-formatted-url value ={urlValue} label={labelName} target={urlTaret}></lightning-formatted-url>
+        <lightning-button-icon icon-name="utility:edit" variant="bare" onclick={handleClick}></lightning-button-icon>
+    </div>
+    
+</template>

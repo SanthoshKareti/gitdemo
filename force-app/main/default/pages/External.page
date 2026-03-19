@@ -1,0 +1,203 @@
+<apex:page controller="ExternalConfigHandler" >
+    <html>
+        
+   
+        
+        <body>
+            
+            
+            <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/easyXDM/2.4.20/easyXDM.min.js" crossorigin="anonymous"></script>
+            <script type="text/javascript">
+                var configObj;
+            var reqProduct;
+            var reqJson;
+            let configAttributes;
+            let getConfigKeys = [];
+            let something =[];
+            let iterate;
+            var rpc = new easyXDM.Rpc({}, {
+                // method defined in Salesforce CPQ
+                remote: {
+                    postMessage: {}
+                },
+                
+                // method for receiving configuration JSON from Salesforce CPQ
+                local: {
+                    postMessage: function (message) {
+                        console.log("External Config JSON Recieved");
+                        configObj = JSON.parse(message);
+                        console.log(configObj);
+                        reqProduct = configObj.product;
+                        configAttributes = reqProduct.configurationAttributes;
+                        SendDetails(reqProduct.configuredProductId);
+                        
+                        
+                        /*let keyList = document.querySelectorAll(".getter");
+                        console.log(keyList);*/
+                        /*delete configAttributes['attributes'];
+                        let configKeys = Object.keys(configAttributes);
+                        console.log(configKeys);*/
+                        /*let set= configAttributes.keys();
+                        console.log(set);
+                        SendDetails(reqProduct.configuredProductId);*/
+                        //document.getElementById("attributeName").value=reqProduct.configurationAttributes;
+                        //afterEasyXDM();
+                        //document.getElementById("set").value=reqProduct.configuredProductId;
+                        
+                    }
+                }
+            });
+            /* function afterEasyXDM(){
+             document.getElementById("set").value=reqProduct.configurationData.configuredProductId;
+                }*/
+            
+            
+            function callme(){
+                let keyList = document.querySelectorAll(".getter");
+                let featureList = document.querySelectorAll(".feature");
+                let optionList = document.querySelectorAll(".option");
+                console.log(optionList);
+                console.log(featureList);
+                //optionList.forEach((temp) => {console.log(temp.id)});
+                //optionList.forEach((temp) => console.log("saiteja",temp));
+                
+                featureList.forEach((item,index) => {
+                    let number = configObj.product.optionConfigurations[item.innerText].length;
+                    //console.log(number);
+                    //console.log(item.innerText);
+                    for(let j=0; j<number; j++){
+                    optionList.forEach((temp) => {
+                    if(configObj.product.optionConfigurations[item.innerText][j]["ProductCode"] === temp.attributes.data.nodeValue){
+                    if(temp.type !== "checkbox"){
+                    configObj.product.optionConfigurations[item.innerText][j][temp.title]=
+                    temp.value;
+                    //console.log("hii",configObj.product.optionConfigurations[item.innerText][j]["ProductCode"]);
+                    //console.log("hi",configObj.product.optionConfigurations[item.innerText][j][temp.title]);
+                    //console.log(temp.value);
+                    }else{configObj.product.optionConfigurations[item.innerText][j][temp.title] = temp.checked}
+                        }
+                                    
+                                    
+                    
+                    //console.log(temp.id);
+                    //console.log("santhosh",item.innerText);
+                    
+                });
+                }
+                    
+                });               
+                
+                //console.log(featureList);
+                keyList.forEach((item) =>
+                    configObj.product.configurationAttributes[item.attributes.data.value] =
+                    item.value            
+                               );
+                console.log(configObj.product);
+            rpc.postMessage(JSON.stringify(configObj));
+                return false;
+            }
+            
+            /*function myFunction(item, index){
+                //getConfigKeys.push(item.attributes.data.value);
+                //getConfigKeys.push(item.value);
+                configObj.product.configurationAttributes[item.attributes.data.value] =
+                    item.value;
+             }*/
+                
+            
+            </script>
+            <apex:form id="form">
+                
+                <apex:actionFunction action="{!getProductDetails}" name="SendDetails" rerender="panel">
+                    <apex:param name="Details" assignTo="{!productDetails}" value=""/>
+                </apex:actionFunction>
+                
+                <apex:outputPanel id="panel" >
+                    
+                    <apex:pageBlock id="block" title="Configure Products">
+                        <apex:pageBlockTable value="{!prd.SBQQ__ConfigurationAttributes__r}" var="config" id="table">
+                            <apex:column headerValue="Configuration Attributes">
+                                <apex:outputText value="{!config.SBQQ__TargetField__c}" id="out" styleClass="refer" />
+                                <input type="text" id="attributeName" data="{!config.SBQQ__TargetField__c}" class="getter"/>
+                                
+                            </apex:column>
+                        </apex:pageBlockTable>
+                        <apex:pageBlockTable value="{!fea}" var="fe">
+                    
+                    <apex:column value="{!fe.Name}" styleClass="feature" />
+                    <apex:column breakBefore="true" headerValue="options">
+                        <apex:pageBlockTable value="{!fe.SBQQ__ProductOptions__r}" var="opt">
+                            
+                            <apex:column >
+                                <input type="checkbox" value="" data="{!opt.SBQQ__OptionalSKU__r.ProductCode}"
+                                                 title="selected" class="option"/>
+                            </apex:column>
+                            <apex:column value="{!opt.SBQQ__OptionalSKU__r.ProductCode}" />
+                            <apex:column value="{!opt.SBQQ__OptionalSKU__r.Name}"/>
+                            <apex:column headerValue="Quantity">
+                                <input type="number" value="" data="{!opt.SBQQ__OptionalSKU__r.ProductCode}"
+                                                 title="Quantity" class="option" />
+                            </apex:column>
+                            
+                            
+                        </apex:pageBlockTable>
+                    </apex:column>
+                    
+                </apex:pageBlockTable>
+                    </apex:pageBlock>
+                    <script>
+                    let configKeyList = document.querySelectorAll(".getter");
+                   
+                        console.log(configKeyList);
+                        configKeyList.forEach((item) =>
+                          item.value = configObj.product.configurationAttributes[item.attributes.data.value]                   
+                                             );
+                    /*function defaultConfigValues(item, index){
+                item.value = configObj.product.configurationAttributes[item.attributes.data.value];
+                console.log(item.attributes.data.value);
+            }*/
+                    let getFeatureList = document.querySelectorAll(".feature");
+                let getOptionList = document.querySelectorAll(".option");
+                console.log(getFeatureList);
+                console.log(getOptionList);
+                //optionList.forEach((temp) => {console.log(temp.id)});
+                //optionList.forEach((temp) => console.log("saiteja",temp));
+                
+                getFeatureList.forEach((item,index) => {
+                    let number = configObj.product.optionConfigurations[item.innerText].length;
+                    //console.log(number);
+                    //console.log(item.innerText);
+                    for(let j=0; j<number; j++){
+                    getOptionList.forEach((temp) => {
+                    if(configObj.product.optionConfigurations[item.innerText][j]["ProductCode"] === temp.attributes.data.nodeValue){
+                    if(temp.type !== "checkbox"){
+                    //configObj.product.optionConfigurations[item.innerText][j][temp.title]=
+                    temp.value = configObj.product.optionConfigurations[item.innerText][j][temp.title];
+                    //console.log("hii",configObj.product.optionConfigurations[item.innerText][j]["ProductCode"]);
+                    //console.log("hi",configObj.product.optionConfigurations[item.innerText][j][temp.title]);
+                    //console.log(temp.value);
+                    
+                        }else{temp.checked = configObj.product.optionConfigurations[item.innerText][j][temp.title]
+                                       }
+                                       }
+                                    
+                                    
+                    
+                    //console.log(temp.id);
+                    //console.log("santhosh",item.innerText);
+                    
+                });
+                }
+                    
+                });
+                    </script>
+                </apex:outputPanel>
+                <button onclick="callme();return false;" class="slds-button slds-button_brand">
+                    save
+                </button>
+            </apex:form>
+            
+        </body>
+    </html>
+    
+</apex:page>

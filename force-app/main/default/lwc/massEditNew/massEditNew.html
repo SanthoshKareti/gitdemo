@@ -1,0 +1,39 @@
+<template>
+    <lightning-card title="Mass Edit">
+  
+      {recordId} 
+      <div style="height: 250px;">
+          <div class="slds-p-raound_xx-small">
+              <lightning-combobox name="Status" label="Select fields" value={value} options={options} onchange={handleChange}></lightning-combobox>
+          </div>
+          <div>
+            <lightning-button  variant="brand"  label="Save" onclick={OnSave} ></lightning-button>
+             <lightning-button  label="Cancel" onclick={OnCancel}></lightning-button>
+             <lightning-button class="slds-float_right" variant="brand"  label="Next>>" onclick={Next} ></lightning-button>
+            
+         </div>
+            <div class="slds-p-raound_xx-small">
+              <template for:each={allValues} for:item="val">
+                <lightning-pill key={val} name={val} label={val} onremove={handleRemove}></lightning-pill>
+              </template>
+            </div>
+            <div>
+            
+            <template if:true={areDetailsVisible}>
+              <c-custom-data-types
+              id="dataTable"
+              key-field="Id"
+              data={data}
+              columns={columns}
+              draft-values={draftValues}
+              onsave = {OnSave}
+              suppress-bottom-bar = true>
+              </c-custom-data-types>
+          
+          </template>
+        </div>
+      </div>
+      
+    </lightning-card>
+    
+  </template>
